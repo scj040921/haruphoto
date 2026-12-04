@@ -133,6 +133,12 @@ public sealed class PhotoItem : INotifyPropertyChanged
     public string DisplayName => Filename.Length > 20 ? Filename[..17] + "…" : Filename;
     public string FavoriteIcon => IsFavorite ? "★" : "☆";
     public double FavoriteActionOpacity => IsFavorite ? 0.9 : 0;
+    private double _locateHighlightOpacity;
+    public double LocateHighlightOpacity
+    {
+        get => _locateHighlightOpacity;
+        set { if (_locateHighlightOpacity == value) return; _locateHighlightOpacity = value; OnChanged(); }
+    }
     public string FavoriteActionLabel => IsFavorite ? "取消收藏" : "收藏照片";
     public string RatingStars => new string('★', Rating) + new string('☆', 5 - Rating);
     public string SizeText => FileSize > 1048576 ? $"{FileSize / 1048576.0:F1} MB" : $"{FileSize / 1024.0:F0} KB";

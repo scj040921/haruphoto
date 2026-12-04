@@ -147,12 +147,12 @@ public sealed partial class MainWindow
     private void PreviewToolbar_SizeChanged(object sender, SizeChangedEventArgs e)
     {
         if (PreviewCommands == null || PreviewCloseButton == null) return;
-        var compact = e.NewSize.Width < 720;
+        var compact = e.NewSize.Width < 760;
         Grid.SetRow(PreviewCommands, compact ? 1 : 0);
         Grid.SetColumn(PreviewCommands, compact ? 0 : 1);
         Grid.SetColumnSpan(PreviewCommands, compact ? 3 : 1);
         PreviewSlideshowBtn.Visibility = PreviewFilmstripToggleBtn.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
-        PreviewZoomInButton.Visibility = PreviewZoomOutButton.Visibility = e.NewSize.Width < 400 ? Visibility.Collapsed : Visibility.Visible;
+        PreviewZoomInButton.Visibility = PreviewZoomOutButton.Visibility = e.NewSize.Width < 440 ? Visibility.Collapsed : Visibility.Visible;
     }
 
     private void PreviewMore_Opening(object sender, object e)
@@ -164,6 +164,15 @@ public sealed partial class MainWindow
         PreviewFilmstripMenu.Visibility = PreviewFilmstripToggleBtn.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;
         PreviewZoomInMenu.Visibility = PreviewZoomOutMenu.Visibility = PreviewZoomInButton.Visibility == Visibility.Visible
             ? Visibility.Collapsed : Visibility.Visible;
+        PreviewLocateMenuItem.Visibility = CanLocatePreviewInGallery ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void UpdatePreviewFavorite(PhotoItem photo)
+    {
+        PreviewFavButton.Content = photo.IsFavorite ? "★ 取消收藏" : "☆ 收藏";
+        PreviewFavoriteToggle.IsChecked = photo.IsFavorite;
+        PreviewFavoriteGlyph.Glyph = photo.IsFavorite ? "\uE735" : "\uE734";
+        ToolTipService.SetToolTip(PreviewFavoriteToggle, photo.IsFavorite ? "取消收藏（F）" : "收藏照片（F）");
     }
 
     private void PreviewShortcuts_Click(object sender, RoutedEventArgs e) => DispatcherQueue.TryEnqueue(() =>

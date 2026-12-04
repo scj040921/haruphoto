@@ -80,10 +80,26 @@ public sealed class MasonryLayout : VirtualizingLayout
         var hasViewport = double.IsFinite(viewport.Y) && double.IsFinite(viewport.Height) && viewport.Height > 0;
         var top = hasViewport ? Math.Max(0, viewport.Y - 256) : 0;
         var bottom = hasViewport ? viewport.Y + viewport.Height + 256 : double.PositiveInfinity;
+        var anchor = context.RecommendedAnchorIndex;
+        // A programmatic jump may anchor a card far outside the old viewport.
+        // Prepare its destination viewport too, so the jump lands on a populated grid.
+        var anchorTop = 0d;
+        var anchorBottom = -1d;
+        if (hasViewport && anchor >= 0 && anchor < _bounds.Count)
+        {
+            var target = _bounds[anchor];
+            if (target.Bottom < top || target.Top > bottom)
+            {
+                anchorTop = Math.Max(0, target.Top - 256);
+                anchorBottom = target.Top + viewport.Height + 256;
+            }
+        }
         for (var index = 0; index < _bounds.Count; index++)
         {
             var bounds = _bounds[index];
-            if (bounds.Bottom < top || bounds.Top > bottom) continue;
+            var nearViewport = bounds.Bottom >= top && bounds.Top <= bottom;
+            var nearDestination = anchorBottom >= 0 && bounds.Bottom >= anchorTop && bounds.Top <= anchorBottom;
+            if (!nearViewport && !nearDestination) continue;
             var element = context.GetOrCreateElementAt(index);
             var photo = context.GetItemAt(index) as PhotoItem;
             if (photo != null) photo.ThumbnailHeight = bounds.Height;

@@ -218,6 +218,10 @@
                                                            Margin="0,5,0,0"
                                                            Foreground="{ThemeResource TextFillColorTertiaryBrush}"/>
                                             </Grid>
+                                            <Border Grid.RowSpan="2" IsHitTestVisible="False"
+                                                    CornerRadius="{Binding CornerRadius, ElementName=CardRoot}"
+                                                    BorderBrush="{ThemeResource AppAccentBrush}" BorderThickness="3"
+                                                    Opacity="{Binding LocateHighlightOpacity}"/>
                                             <Border x:Name="CardHoverOutline" Grid.RowSpan="2" IsHitTestVisible="False"
                                                     CornerRadius="{Binding CornerRadius, ElementName=CardRoot}"
                                                     BorderBrush="{ThemeResource CardHoverStrokeBrush}" BorderThickness="2" Opacity="0"/>
@@ -812,6 +816,11 @@
                                     FontSize="12" Padding="10,6"
                                     Background="Transparent" Foreground="#FFFFFF"
                                     ToolTipService.ToolTip="幻灯片播放（空格键）"/>
+                            <ToggleButton x:Name="PreviewFavoriteToggle" Click="PreviewFav_Click" MinWidth="38" MinHeight="38"
+                                          Padding="8,6" CornerRadius="8" Background="Transparent" Foreground="White" BorderThickness="0"
+                                          AutomationProperties.Name="收藏照片" ToolTipService.ToolTip="收藏照片（F）">
+                                <FontIcon x:Name="PreviewFavoriteGlyph" Glyph="&#xE734;" FontSize="16"/>
+                            </ToggleButton>
                             <Button x:Name="PreviewInfoToggleBtn" Content="信息" Click="PreviewInfoToggle_Click"
                                     FontSize="12" Padding="10,6"
                                     Background="Transparent" Foreground="#FFFFFF" ToolTipService.ToolTip="显示或隐藏信息（I）"/>
@@ -828,6 +837,7 @@
                                         <MenuFlyoutItem x:Name="PreviewFilmstripMenu" Click="PreviewFilmstripToggle_Click"/>
                                         <MenuFlyoutItem x:Name="PreviewZoomInMenu" Text="放大照片" Click="PreviewZoomIn_Click"/>
                                         <MenuFlyoutItem x:Name="PreviewZoomOutMenu" Text="缩小照片" Click="PreviewZoomOut_Click"/>
+                                        <MenuFlyoutItem x:Name="PreviewLocateMenuItem" Text="在图库中定位" Click="PreviewLocateInGallery_Click"/>
                                         <MenuFlyoutItem Text="对比相邻照片" Click="CompareAdjacent_Click"/>
                                         <MenuFlyoutItem Text="旋转预览" Click="PreviewRotate_Click"/>
                                         <MenuFlyoutItem Text="在外部应用中编辑" Click="PreviewEdit_Click"/>

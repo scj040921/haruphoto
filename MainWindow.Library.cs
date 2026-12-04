@@ -11,6 +11,52 @@ public sealed partial class MainWindow
     private bool _synchronizingLibraryNavigation;
     private LibrarySection? _visibleLibrarySection;
     private Storyboard? _librarySectionAnimation;
+    private PhotoItem? _locatedGalleryPhoto;
+    private Microsoft.UI.Dispatching.DispatcherQueueTimer? _locateHighlightTimer;
+
+    private bool CanLocatePreviewInGallery => !_windowClosing &&
+        PreviewOverlay.Visibility == Visibility.Visible && GallerySurface.Visibility == Visibility.Visible &&
+        MapOverlay.Visibility != Visibility.Visible && _mapPreviewRestore == null &&
+        _previewIndex >= 0 && _previewIndex < _currentView.Count;
+
+    private void PreviewLocateInGallery_Click(object sender, RoutedEventArgs e)
+    {
+        if (!CanLocatePreviewInGallery) return;
+        var photo = _currentView[_previewIndex];
+        var page = _previewIndex / PageSize;
+        var indexOnPage = _previewIndex % PageSize;
+        StopGalleryWheel();
+        if (page != _currentPage)
+        {
+            _currentPage = page;
+            RenderCurrentPage();
+        }
+
+        var card = PhotoGrid.GetOrCreateElement(indexOnPage);
+        card.UpdateLayout();
+        // Align the card just below the floating gallery toolbar.
+        var top = card.TransformToVisual(PhotoGrid).TransformPoint(new Windows.Foundation.Point()).Y;
+        MainScroll.ChangeView(null, Math.Clamp(top, 0, MainScroll.ScrollableHeight), null, true);
+
+        if (_locatedGalleryPhoto != null) _locatedGalleryPhoto.LocateHighlightOpacity = 0;
+        _locatedGalleryPhoto = photo;
+        photo.LocateHighlightOpacity = 1;
+        if (_locateHighlightTimer == null)
+        {
+            _locateHighlightTimer = DispatcherQueue.CreateTimer();
+            _locateHighlightTimer.IsRepeating = false;
+            _locateHighlightTimer.Interval = TimeSpan.FromSeconds(3);
+            _locateHighlightTimer.Tick += (_, _) =>
+            {
+                if (_locatedGalleryPhoto != null) _locatedGalleryPhoto.LocateHighlightOpacity = 0;
+                _locatedGalleryPhoto = null;
+            };
+        }
+        _locateHighlightTimer.Stop();
+        _locateHighlightTimer.Start();
+        StatusText.Text = $"已定位到 {photo.Filename}";
+        ClosePreview();
+    }
 
     // 将图库顶栏、照片和底栏作为一个页面切换，避免其他页面与图库工具交叉显示。
     private void ShowLibrarySection(LibrarySection section)

@@ -2335,7 +2335,7 @@ public sealed partial class MainWindow : Window
         PreviewReadError.Visibility = Visibility.Collapsed;
         PreviewInfo.Text = $"{p.SizeText} · 修改于 {p.DateText}";
         PreviewPath.Text = p.FilePath;
-        PreviewFavButton.Content = p.IsFavorite ? "★ 取消收藏" : "☆ 收藏";
+        UpdatePreviewFavorite(p);
         PreviewExif.Text = "读取中…";
         _ = LoadExifAsync(p.FilePath);
 
@@ -2808,8 +2808,8 @@ public sealed partial class MainWindow : Window
         var oldIndex = _previewIndex;
         var p = _currentView[_previewIndex];
         _favoriteCounter.Set(p, !p.IsFavorite);
-        AnimateActionFeedback(PreviewFavButton);
-        PreviewFavButton.Content = p.IsFavorite ? "★ 取消收藏" : "☆ 收藏";
+        UpdatePreviewFavorite(p);
+        AnimateActionFeedback(ReferenceEquals(sender, PreviewFavButton) ? PreviewFavButton : PreviewFavoriteToggle);
         UpdateStats();
         ScheduleSave();
         RefreshPreviewAfterMetadataChange(p, oldIndex);

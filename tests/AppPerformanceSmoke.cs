@@ -837,6 +837,39 @@ public sealed partial class MainWindow
                 Check(close!=null&&close.CornerRadius.TopLeft==12,"dialog action matches shared button radius in "+theme);
                 dialog.Hide(); await shown; editor.CancelPendingOperations();
             }
+            _settings.InterfaceStyle = 0;
+            ApplyTheme();
+            ClearFilters_Click(this, new RoutedEventArgs());
+            foreach (var displayMode in new[] { 0, 1 })
+            {
+                _settings.DisplayMode = displayMode;
+                ApplyGalleryLayout();
+                _currentPage = 0;
+                RenderCurrentPage();
+                MainScroll.ChangeView(null, 0, null, true);
+                var index = PageSize + 65;
+                var photo = _currentView[index];
+                OpenPreview(_currentView[0]);
+                ShowPreviewAt(index);
+                var initiallyFavorite = photo.IsFavorite;
+                PreviewFav_Click(PreviewFavoriteToggle, new RoutedEventArgs());
+                Check(photo.IsFavorite != initiallyFavorite && PreviewFavoriteToggle.IsChecked == photo.IsFavorite &&
+                    (PreviewFavButton.Content as string)?.Contains(photo.IsFavorite ? "取消收藏" : "☆ 收藏") == true,
+                    "viewer favorite toggle and inspector reflect the same photo state");
+                PreviewFav_Click(PreviewFavoriteToggle, new RoutedEventArgs());
+                PreviewLocateInGallery_Click(this, new RoutedEventArgs());
+                await WaitFor(() => PreviewOverlay.Visibility == Visibility.Collapsed &&
+                    PhotoGrid.TryGetElement(index % PageSize) is FrameworkElement card &&
+                    Bounds(card, GallerySurface).Bottom > Bounds(TopBarOverlay, GallerySurface).Bottom &&
+                    Bounds(card, GallerySurface).Top < GallerySurface.ActualHeight &&
+                    Enumerable.Range(0, _photos.Count).Any(i => i != index % PageSize &&
+                        PhotoGrid.TryGetElement(i) is FrameworkElement neighbor &&
+                        Bounds(neighbor, GallerySurface).Bottom > Bounds(TopBarOverlay, GallerySurface).Bottom &&
+                        Bounds(neighbor, GallerySurface).Top < GallerySurface.ActualHeight));
+                Check(_currentPage == 1 && ReferenceEquals(_photos[index % PageSize], photo) && photo.LocateHighlightOpacity == 1,
+                    $"locating from preview highlights the correct card across pages in display mode {displayMode}");
+            }
+            await CaptureFeatureSnapshotAsync("gallery-located-photo.png");
             File.WriteAllText(Path.Combine(AppPaths.DataDirectory,"performance-smoke.json"),JsonSerializer.Serialize(new {success=true,checks,seconds=watch.Elapsed.TotalSeconds,
                 photos=_allPhotos.Count,residentThumbnails=_allPhotos.Count(p=>p.ThumbnailSource!=null),workingSetMB=Process.GetCurrentProcess().WorkingSet64/1048576d,
                 mapRender20SmallPansMs=mapRenderWatch.Elapsed.TotalMilliseconds,mapTileViews=_mapTileViews.Count,initialRealizedCards,
