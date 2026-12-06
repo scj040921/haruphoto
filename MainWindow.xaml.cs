@@ -2331,7 +2331,7 @@ public sealed partial class MainWindow : Window
 
         PreviewName.Text = p.Filename;
         PreviewTitleBar.Text = p.Filename;
-        PreviewCounter.Text = $"{_previewIndex + 1} / {_currentView.Count}";
+        UpdatePreviewPosition();
         PreviewReadError.Visibility = Visibility.Collapsed;
         PreviewInfo.Text = $"{p.SizeText} · 修改于 {p.DateText}";
         PreviewPath.Text = p.FilePath;
@@ -2535,6 +2535,7 @@ public sealed partial class MainWindow : Window
         ++_exifRequestSeq;
         _previewImageAnimation?.Stop();
         StopSlideshow();
+        PreviewJumpFlyout.Hide();
         _previewNoticeTimer.Stop(); PreviewActionNotice.IsOpen = false;
         StopFilmstripLoading();
         LoadThumbnailsForCurrentPage();
@@ -2572,7 +2573,7 @@ public sealed partial class MainWindow : Window
 
     private void ResumeSlideshowTimer()
     {
-        if (!_slideshowActive || _previewIsLoading || PreviewOverlay.Visibility != Visibility.Visible || _currentView.Count < 2) return;
+        if (!_slideshowActive || _previewIsLoading || _previewJumpOpen || PreviewOverlay.Visibility != Visibility.Visible || _currentView.Count < 2) return;
         _slideshowTimer.Interval = TimeSpan.FromSeconds(Math.Clamp(_settings.SlideshowIntervalSeconds, 2, 15));
         _slideshowTimer.Stop();
         _slideshowTimer.Start();
@@ -2633,6 +2634,8 @@ public sealed partial class MainWindow : Window
             }
             switch (e.Key)
             {
+                case VirtualKey.G when ctrl && !_previewFullscreen && PreviewJumpButton.IsEnabled:
+                    PreviewJumpFlyout.ShowAt(PreviewJumpButton); e.Handled = true; break;
                 case VirtualKey.Escape: if (_previewFullscreen) SetPreviewFullscreen(false); else ClosePreview(); e.Handled = true; break;
                 case VirtualKey.F11: SetPreviewFullscreen(!_previewFullscreen); e.Handled = true; break;
                 case VirtualKey.H: PreviewFilmstripToggle_Click(this, new RoutedEventArgs()); e.Handled = true; break;
@@ -3398,7 +3401,7 @@ public sealed partial class MainWindow : Window
             if (updatedIndex >= 0)
             {
                 _previewIndex = updatedIndex;
-                PreviewCounter.Text = $"{_previewIndex + 1} / {_currentView.Count}";
+                UpdatePreviewPosition();
                 _syncingPreviewFilmstrip = true;
                 try
                 {

@@ -782,6 +782,7 @@
                                 <TextBlock Text="照片浏览快捷键" FontWeight="SemiBold" FontSize="16"/>
                                 <TextBlock Text="← / →　切换照片"/>
                                 <TextBlock Text="F　收藏或取消收藏"/>
+                                <TextBlock Text="Ctrl+G　跳转到指定照片"/>
                                 <TextBlock Text="0–5　设置评分"/>
                                 <TextBlock Text="I　显示或隐藏信息"/>
                                 <TextBlock Text="H　显示或隐藏胶片条"/>
@@ -797,7 +798,29 @@
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock x:Name="PreviewTitleBar" Text="照片预览" FontSize="14" FontWeight="SemiBold"
                                        Foreground="White" TextTrimming="CharacterEllipsis"/>
-                            <TextBlock x:Name="PreviewCounter" FontSize="12" Foreground="#CEFFFFFF" TextTrimming="CharacterEllipsis"/>
+                            <Button x:Name="PreviewJumpButton" MinHeight="28" MinWidth="0" Padding="6,3"
+                                    HorizontalAlignment="Left" Background="Transparent"
+                                    AutomationProperties.Name="跳转到指定照片" ToolTipService.ToolTip="跳转到指定照片（Ctrl+G）">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <TextBlock x:Name="PreviewCounter" FontSize="12" Foreground="#CEFFFFFF"/>
+                                    <FontIcon Glyph="&#xE70D;" Foreground="#CEFFFFFF" FontSize="10"/>
+                                </StackPanel>
+                                <Button.Flyout>
+                                    <Flyout x:Name="PreviewJumpFlyout" Placement="BottomEdgeAlignedLeft"
+                                            Opening="PreviewJump_Opening" Opened="PreviewJump_Opened" Closed="PreviewJump_Closed">
+                                        <StackPanel Width="220" Spacing="10">
+                                            <TextBox x:Name="PreviewJumpBox" Header="照片序号" InputScope="Number"
+                                                     KeyDown="PreviewJumpBox_KeyDown"/>
+                                            <TextBlock x:Name="PreviewJumpHint" TextWrapping="Wrap"
+                                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                            <TextBlock x:Name="PreviewJumpError" Visibility="Collapsed" TextWrapping="Wrap"
+                                                       Foreground="{ThemeResource SystemFillColorCriticalBrush}"/>
+                                            <Button Content="跳转" HorizontalAlignment="Right" Style="{StaticResource PrimaryActionButtonStyle}"
+                                                    Click="PreviewJump_Click"/>
+                                        </StackPanel>
+                                    </Flyout>
+                                </Button.Flyout>
+                            </Button>
                         </StackPanel>
                         <StackPanel x:Name="PreviewCommands" Grid.Column="1" Orientation="Horizontal" Spacing="4" HorizontalAlignment="Right">
                             <Button x:Name="PreviewZoomOutButton" Click="PreviewZoomOut_Click" FontSize="15" Padding="10,6"

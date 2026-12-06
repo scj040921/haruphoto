@@ -91,8 +91,8 @@
 
 ### 方式一：下载发布包（推荐）
 
-1. 前往 [Releases](https://github.com/scj040921/haruphoto/releases) 下载最新版本
-2. 推荐下载 `haruphoto-v1.3.2-Setup.exe`，直接双击并点击「安装」，不再需要运行 `.cmd`、安装 .NET 或开启开发者模式
+1. 前往 [最新稳定版本](https://github.com/scj040921/haruphoto/releases/latest) 下载发行包
+2. 推荐下载以 `-Setup.exe` 结尾的安装包，双击后点击「安装」。安装包已包含 .NET 运行时
 3. 只想免安装运行时，下载 `*-portable.zip`，解压后双击 `PhotoAlbum.exe`
 4. 安装版会创建开始菜单、桌面快捷方式和 Windows 卸载入口
 
@@ -226,6 +226,9 @@ PhotoAlbum/
 ---
 
 ## 📝 更新日志
+
+### v1.3.12 (2026-12-06)
+- 查看器支持按序号跳转，一键收藏，以及返回图库定位当前照片。详见 [版本说明](docs/RELEASE_NOTES_v1.3.12.md)。
 
 ### v1.3.3 (2026-10-13)
 - 新增 Stable / Nightly 通道与公益下载代理开关，更新信息直接读取 GitHub Releases

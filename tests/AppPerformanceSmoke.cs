@@ -680,6 +680,13 @@ public sealed partial class MainWindow
             Check(MapPhotoHeroLayer.Visibility==Visibility.Visible&&_mapPhotoPreviewSourceElement!=null&&MapVisual(_mapPhotoPreviewSourceElement).Opacity<.01,
                   "map photo entrance uses a single moving thumbnail while concealing the duplicate source card");
             await WaitFor(()=>MapPhotoHeroLayer.Visibility==Visibility.Collapsed&&MapVisual(PreviewImageStage).Opacity>.99);
+            PreviewJumpFlyout.ShowAt(PreviewJumpButton);
+            await WaitFor(() => _previewJumpOpen && PreviewJumpBox.IsLoaded);
+            PreviewJumpBox.Text = "3";
+            PreviewJump_Click(this, new RoutedEventArgs());
+            await WaitFor(() => !_previewJumpOpen && !_previewIsLoading);
+            Check(ReferenceEquals(_currentView[_previewIndex], _mapPlace[2]) && PreviewCounter.Text == "3 / 3",
+                "photo number jump uses the selected map place instead of the gallery");
             var metadataPhoto = _currentView[_previewIndex];
             var metadataImage = PreviewImage.Source;
             PreviewImageScroll.ChangeView(null, null, 2f, true);
@@ -850,7 +857,31 @@ public sealed partial class MainWindow
                 var index = PageSize + 65;
                 var photo = _currentView[index];
                 OpenPreview(_currentView[0]);
-                ShowPreviewAt(index);
+                await WaitFor(() => !_previewIsLoading);
+                if (displayMode == 0) ToggleSlideshow();
+                PreviewJumpFlyout.ShowAt(PreviewJumpButton);
+                await WaitFor(() => _previewJumpOpen && PreviewJumpBox.IsLoaded);
+                if (displayMode == 0)
+                {
+                    Check(_slideshowActive && !_slideshowTimer.IsEnabled, "preview jump pauses slideshow while entering a photo number");
+                    PreviewJumpBox.Text = (_currentView.Count + 1).ToString();
+                    PreviewJump_Click(this, new RoutedEventArgs());
+                    Check(_previewIndex == 0 && _previewJumpOpen && PreviewJumpError.Visibility == Visibility.Visible,
+                        "out-of-range photo number leaves the preview unchanged and explains the valid range");
+                    await CaptureFeatureSnapshotAsync("preview-jump.png", (FrameworkElement)PreviewJumpFlyout.Content);
+                }
+                PreviewJumpBox.Text = (index + 1).ToString();
+                PreviewJump_Click(this, new RoutedEventArgs());
+                await WaitFor(() => !_previewJumpOpen && !_previewIsLoading);
+                Check(ReferenceEquals(_currentView[_previewIndex], photo) && PreviewCounter.Text.StartsWith($"{index + 1} /") &&
+                    ReferenceEquals(PreviewFilmstrip.SelectedItem, photo),
+                    "photo number jump moves across gallery pages and syncs the filmstrip");
+                if (displayMode == 0)
+                {
+                    await WaitFor(() => _slideshowTimer.IsEnabled);
+                    Check(_slideshowActive && _slideshowTimer.IsEnabled, "slideshow resumes after the requested photo loads");
+                    StopSlideshow();
+                }
                 var initiallyFavorite = photo.IsFavorite;
                 PreviewFav_Click(PreviewFavoriteToggle, new RoutedEventArgs());
                 Check(photo.IsFavorite != initiallyFavorite && PreviewFavoriteToggle.IsChecked == photo.IsFavorite &&

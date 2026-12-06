@@ -11,6 +11,7 @@ public sealed partial class MainWindow
 {
     private bool _previewFullscreen, _filmstripHidden, _filmstripPinnedVisible;
     private bool _filmstripVertical;
+    private bool _previewJumpOpen;
     private AppWindowPresenter? _previewPreviousPresenter;
     private uint? _previewDragId;
     private Point _previewDragStart;
@@ -173,6 +174,72 @@ public sealed partial class MainWindow
         PreviewFavoriteToggle.IsChecked = photo.IsFavorite;
         PreviewFavoriteGlyph.Glyph = photo.IsFavorite ? "\uE735" : "\uE734";
         ToolTipService.SetToolTip(PreviewFavoriteToggle, photo.IsFavorite ? "取消收藏（F）" : "收藏照片（F）");
+    }
+
+    private void UpdatePreviewPosition()
+    {
+        PreviewCounter.Text = $"{_previewIndex + 1} / {_currentView.Count}";
+        PreviewJumpButton.IsEnabled = _currentView.Count > 1;
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(PreviewJumpButton,
+            $"第 {_previewIndex + 1} 张，共 {_currentView.Count} 张，跳转到指定照片");
+        if (_previewJumpOpen) UpdatePreviewJumpHint();
+    }
+
+    private void UpdatePreviewJumpHint()
+    {
+        var scope = _mapPreviewRestore != null ? "当前地点" : "当前浏览结果";
+        PreviewJumpHint.Text = $"{scope}共 {_currentView.Count:N0} 张照片。";
+    }
+
+    private void PreviewJump_Opening(object sender, object e)
+    {
+        _previewJumpOpen = true;
+        _slideshowTimer.Stop();
+        PreviewJumpBox.Text = (_previewIndex + 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
+        PreviewJumpError.Visibility = Visibility.Collapsed;
+        UpdatePreviewJumpHint();
+    }
+
+    private void PreviewJump_Opened(object sender, object e)
+    {
+        PreviewJumpBox.Focus(FocusState.Programmatic);
+        PreviewJumpBox.SelectAll();
+    }
+
+    private void PreviewJump_Closed(object sender, object e)
+    {
+        _previewJumpOpen = false;
+        ResumeSlideshowTimer();
+    }
+
+    private void PreviewJumpBox_KeyDown(object sender, KeyRoutedEventArgs e)
+    {
+        if (e.Key != Windows.System.VirtualKey.Enter) return;
+        e.Handled = true;
+        ApplyPreviewJump();
+    }
+
+    private void PreviewJump_Click(object sender, RoutedEventArgs e) => ApplyPreviewJump();
+
+    private void ApplyPreviewJump()
+    {
+        if (PreviewOverlay.Visibility != Visibility.Visible || _mapPhotoPreviewReturnRunning)
+        {
+            PreviewJumpFlyout.Hide();
+            return;
+        }
+
+        if (!int.TryParse(PreviewJumpBox.Text, out var number) || number < 1 || number > _currentView.Count)
+        {
+            PreviewJumpError.Text = $"请输入 1 到 {_currentView.Count:N0} 之间的整数。";
+            PreviewJumpError.Visibility = Visibility.Visible;
+            PreviewJumpBox.Focus(FocusState.Programmatic);
+            PreviewJumpBox.SelectAll();
+            return;
+        }
+
+        PreviewJumpFlyout.Hide();
+        if (number - 1 != _previewIndex) ShowPreviewAt(number - 1);
     }
 
     private void PreviewShortcuts_Click(object sender, RoutedEventArgs e) => DispatcherQueue.TryEnqueue(() =>

@@ -48,7 +48,7 @@ public sealed partial class MainWindow
         }
         // Metadata changes must not reload the image or discard its zoom/pan.
         _previewIndex = index;
-        PreviewCounter.Text = $"{index + 1} / {_currentView.Count}";
+        UpdatePreviewPosition();
         UpdatePreviewNavigationState();
         _syncingPreviewFilmstrip = true;
         try
